@@ -1,0 +1,9 @@
+.next
+node_modules
+data
+dev.log
+.env
+*.zip
+playwright-report
+test-results
+tests/e2e

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="vx-s" x1="4" y1="4" x2="17" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7f8fc"/>
+      <stop offset="0.55" stop-color="#d7d9e6"/>
+      <stop offset="1" stop-color="#8e92a6"/>
+    </linearGradient>
+    <linearGradient id="vx-p" x1="29" y1="4" x2="17" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c084fc"/>
+      <stop offset="0.5" stop-color="#9333ea"/>
+      <stop offset="1" stop-color="#6b21d0"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="6" fill="#0B0C10"/>
+  <path d="M7 16 L12 17 L15.5 24 L13.5 29 L9.5 22 Z" fill="#4c1d95"/>
+  <path d="M4 5.5 L13.4 5.5 L16 16.5 L16 28.5 Z" fill="url(#vx-s)"/>
+  <path d="M29.5 4.5 L19.8 6.4 L16 16.5 L16 28.5 Z" fill="url(#vx-p)"/>
+</svg>

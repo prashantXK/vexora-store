@@ -1,0 +1,796 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------ */
+/* GAMEVAULT DESIGN SYSTEM — v1.0 (Phase 1 foundation)                  */
+/* Dark-first premium retail identity. All colors are tokens;           */
+/* components must never hardcode hex values.                           */
+/* ------------------------------------------------------------------ */
+
+/* Registration for the animated RGB border angle */
+@property --rgb-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. PALETTES                                                          */
+/* ------------------------------------------------------------------ */
+
+:root {
+  /* Surfaces — warm white, soft grey */
+  --bg: #f7f7f5;
+  --bg-subtle: #f0f0ed;
+  --surface-1: #ffffff;
+  --surface-2: #f3f3f1;
+  --surface-3: #e9e9e6;
+  --border: #e3e3df;
+  --border-strong: #cbcbc5;
+
+  /* Foreground */
+  --fg: #15171e;
+  --fg-muted: #575e6e;
+  --fg-subtle: #878da0;
+
+  /* Accents — deepened for AA contrast on light ground */
+  --accent: #6a50f2;
+  --accent-strong: #5940dd;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(106, 80, 242, 0.09);
+  --cyan: #0891b2;
+  --blue: #3565e3;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+
+  /* RGB lighting trio (light-mode tuned) */
+  --rgb-1: #6a50f2;
+  --rgb-2: #0891b2;
+  --rgb-3: #3565e3;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(21, 23, 30, 0.05), 0 2px 8px rgba(21, 23, 30, 0.05);
+  --shadow-pop: 0 4px 12px rgba(21, 23, 30, 0.08), 0 16px 40px rgba(21, 23, 30, 0.14);
+  --shadow-cta: 0 2px 10px rgba(106, 80, 242, 0.35);
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Surfaces — near black, charcoal, graphite */
+  --bg: #0b0c10;
+  --bg-subtle: #0e1015;
+  --surface-1: #12141b;
+  --surface-2: #171a23;
+  --surface-3: #1d212d;
+  --border: #242938;
+  --border-strong: #333c52;
+
+  /* Foreground */
+  --fg: #f0f2f7;
+  --fg-muted: #9aa2b5;
+  --fg-subtle: #67708a;
+
+  /* Accents — electric violet, cyan, electric blue */
+  --accent: #8b7cff;
+  --accent-strong: #a093ff;
+  --accent-fg: #0b0c10;
+  --accent-soft: rgba(139, 124, 255, 0.12);
+  --cyan: #3fd9e8;
+  --blue: #5b8cff;
+  --success: #4ade80;
+  --warning: #f5b83d;
+  --danger: #f87171;
+
+  /* RGB lighting trio */
+  --rgb-1: #8b7cff;
+  --rgb-2: #3fd9e8;
+  --rgb-3: #5b8cff;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 6px 16px rgba(0, 0, 0, 0.45), 0 20px 50px rgba(0, 0, 0, 0.5);
+  --shadow-cta: 0 2px 14px rgba(139, 124, 255, 0.35);
+
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. RGB INTENSITY — configurable via html[data-rgb]                   */
+/*    (Appearance Studio writes this; "subtle" is the brand default)    */
+/* ------------------------------------------------------------------ */
+
+html {
+  --rgb-border-alpha: 0.5;
+  /* Hover glow — kept airy on purpose: a light wash that never fights the
+     card text. Strong color lives on the 1px edge, not the surface. */
+  --rgb-glow-alpha: 0.14;
+  --rgb-ambient-alpha: 0.55;
+  --rgb-speed: 6s;
+}
+html[data-rgb="subtle"] {
+  --rgb-border-alpha: 0.28;
+  --rgb-glow-alpha: 0.08;
+  --rgb-ambient-alpha: 0.32;
+}
+html[data-rgb="off"] {
+  --rgb-border-alpha: 0;
+  --rgb-glow-alpha: 0;
+  --rgb-ambient-alpha: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2b. CAMPAIGN LIGHTING — seasonal campaigns re-skin the decorative    */
+/*     rgb trio only (data-campaign set by useActiveCampaign). Brand    */
+/*     accent, buttons and surfaces never change.                       */
+/* ------------------------------------------------------------------ */
+
+html[data-campaign="christmas-2026"] {
+  --rgb-1: #c2414f; /* deep crimson */
+  --rgb-2: #0e7490; /* ice cyan */
+  --rgb-3: #a16207; /* antique gold */
+}
+.dark[data-campaign="christmas-2026"] {
+  --rgb-1: #ff6b7d;
+  --rgb-2: #3fd9e8;
+  --rgb-3: #f0b95a;
+}
+html[data-campaign="republic-day-2027"] {
+  --rgb-1: #c97214; /* saffron */
+  --rgb-2: #15803d; /* india green */
+  --rgb-3: #3565e3; /* chakra blue */
+}
+.dark[data-campaign="republic-day-2027"] {
+  --rgb-1: #f59e4c;
+  --rgb-2: #4ade80;
+  --rgb-3: #5b8cff;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. TAILWIND THEME MAPPING                                            */
+/* ------------------------------------------------------------------ */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-cyan: var(--cyan);
+  --color-blue: var(--blue);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", monospace;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --container-8xl: 80rem;
+
+  --animate-fade-in: fade-in 0.18s ease-out;
+  --animate-fade-out: fade-out 0.15s ease-in;
+  --animate-slide-in-right: slide-in-right 0.3s var(--ease-out-expo);
+  --animate-slide-in-left: slide-in-left 0.3s var(--ease-out-expo);
+  --animate-slide-up: slide-up 0.3s var(--ease-out-expo);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes slide-in-right {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes slide-in-left {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes slide-up {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. BASE                                                              */
+/* ------------------------------------------------------------------ */
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Focus indicators inside clipped, rounded surfaces (search dialog, modals)
+   draw INSET so the overflow-hidden edge never crops them — the query input
+   sits flush against the dialog top and its ring used to be cut off. */
+.clip-safe-focus :focus-visible {
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* Menu items live inside overflow-hidden dropdown panels; a ring at the
+   default offset gets cropped flat at the panel's bottom corners (the
+   hover/focus highlight on the last item looked "sawn off"). Inset ring
+   hugs the item and stays fully visible. */
+[role="menuitem"]:focus-visible,
+[role="menuitemradio"]:focus-visible,
+[role="menuitemcheckbox"]:focus-visible,
+[role="option"]:focus-visible {
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4b. BRAND CURSOR — a gamepad instead of the arrow. Theme-aware ink  */
+/*     plus an accent variant for interactive elements; PNG fallbacks  */
+/*     come before the SVG for engines without SVG cursor support.     */
+/*     Inputs keep the native text caret and disabled stays "not-      */
+/*     allowed", so usability signals are never lost.                  */
+/* ------------------------------------------------------------------ */
+
+body {
+  cursor: url("/images/cursor/controller-light-theme-32.png") 5 5,
+    url("/images/cursor/controller-light-theme.svg") 5 5, auto;
+}
+.dark body {
+  cursor: url("/images/cursor/controller-dark-theme-32.png") 5 5,
+    url("/images/cursor/controller-dark-theme.svg") 5 5, auto;
+}
+a,
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+select,
+label,
+[role="menuitem"],
+[role="menuitemradio"],
+[role="menuitemcheckbox"],
+[role="option"] {
+  cursor: url("/images/cursor/controller-light-theme-accent-32.png") 5 5,
+    url("/images/cursor/controller-light-theme-accent.svg") 5 5, pointer;
+}
+.dark a,
+.dark button:not(:disabled),
+.dark [role="button"]:not([aria-disabled="true"]),
+.dark summary,
+.dark select,
+.dark label,
+.dark [role="menuitem"],
+.dark [role="menuitemradio"],
+.dark [role="menuitemcheckbox"],
+.dark [role="option"] {
+  cursor: url("/images/cursor/controller-dark-theme-accent-32.png") 5 5,
+    url("/images/cursor/controller-dark-theme-accent.svg") 5 5, pointer;
+}
+input,
+textarea,
+[contenteditable="true"] {
+  cursor: auto;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Subtle scrollbars that match the theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. TYPOGRAPHY PRIMITIVES                                             */
+/* ------------------------------------------------------------------ */
+
+.text-display {
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}
+
+.text-eyebrow {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+.text-price {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-spec {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. RGB LIGHTING SYSTEM                                               */
+/*    Strategic, hover-driven, never ambient-by-default.                */
+/* ------------------------------------------------------------------ */
+
+/* Animated gradient edge — attach to any rounded surface.
+   Lights up on hover/focus, angle slowly rotates while active. */
+.rgb-edge {
+  position: relative;
+  isolation: isolate;
+}
+.rgb-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--rgb-angle),
+    var(--rgb-1),
+    var(--rgb-2),
+    var(--rgb-3),
+    var(--rgb-1)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out-expo);
+  pointer-events: none;
+  z-index: 1;
+}
+.rgb-edge::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--rgb-angle),
+    var(--rgb-1),
+    var(--rgb-2),
+    var(--rgb-3),
+    var(--rgb-1)
+  );
+  /* Wide, soft blur — the glow reads as ambient light, not a color fill. */
+  filter: blur(26px);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out-expo);
+  pointer-events: none;
+  z-index: -1;
+}
+.rgb-edge:hover::before,
+.rgb-edge:focus-within::before,
+.rgb-edge[data-active="true"]::before {
+  opacity: var(--rgb-border-alpha);
+  animation: rgb-rotate var(--rgb-speed) linear infinite;
+}
+.rgb-edge:hover::after,
+.rgb-edge:focus-within::after,
+.rgb-edge[data-active="true"]::after {
+  opacity: var(--rgb-glow-alpha);
+  animation: rgb-rotate var(--rgb-speed) linear infinite;
+}
+
+@keyframes rgb-rotate {
+  to {
+    --rgb-angle: 360deg;
+  }
+}
+
+/* Festive season: a tiny santa hat rides the top-right corner of every
+   button. Implemented as a ::before with a data-URI SVG so it also works
+   on Link-rendered <a> elements via Radix Slot. Hidden from print. */
+.btn-hat {
+  position: relative;
+}
+
+.btn-hat::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  right: 2px;
+  width: 24px;
+  height: 20px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'><path d='M5 13C4.2 8.5 7.5 3.2 12.5 2.2c3.2-.6 5.6.8 6.6 3.1.9 2.1-.4 3.6-2 4.9-1.9 1.6-4 2.3-6.4 2.4L5 13Z' fill='%23d43a2f'/><path d='M3.6 12.6c3.6 1.3 8.4 1.4 11.6.1 1.2-.5 2.6.2 2.6 1.4 0 1-.8 1.8-1.9 2.1-4.4 1.3-9.5 1.2-13-.3-1.1-.5-1.6-1.7-1-2.5.4-.6 1.1-.9 1.7-.8Z' fill='%23ffffff'/><circle cx='20.4' cy='3.9' r='2.6' fill='%23ffffff'/><path d='M12.5 2.2c-1.5.3-2.9 1.1-4 2.2 2-.7 4.6-.9 6.6.3-1-.9-1.6-1.9-2.6-2.5Z' fill='%23b52d24'/></svg>")
+    center / contain no-repeat;
+  transform: rotate(24deg);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-hat:hover::before {
+    transform: rotate(34deg) translateY(-1px);
+  }
+}
+
+/* Snow trail for the main buttons — a long white drift sits on the top
+   edge with light-blue shading beneath the bumps (reference art). One
+   layered background on ::after (the ::before slot carries the santa
+   hat); the candy cane was removed by design. Cleared with the holiday
+   window (classes stop being applied) and hidden in print. */
+.btn-snow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9px;
+  height: 26px;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 13'><path d='M0 0 H48 V6.5 Q42 11.5 36 8.5 Q30 12 24 9 Q18 12 12 8.5 Q6 11.5 0 6.5 Z' fill='%23bcd2ec' opacity='0.9'/><path d='M0 0 H48 V5 Q42 9.5 36 6.5 Q30 10 24 7 Q18 10 12 6.5 Q6 9.5 0 5 Z' fill='%23ffffff'/></svg>");
+  background-position: 0 6px;
+  background-size: 48px 13px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media print {
+  .btn-snow::after {
+    display: none;
+  }
+}
+
+@media print {
+  .btn-hat::before {
+    display: none;
+  }
+}
+
+/* Hairline gradient divider for section breaks */
+.rgb-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rgb-1), var(--rgb-2), transparent);
+  opacity: var(--rgb-border-alpha);
+}
+
+/* Ambient hero lighting — two drifting radial washes, very low opacity */
+/* RGB gaming aura — a slow conic sweep of the three brand hues behind
+   the hero. Opacity rides --rgb-ambient-alpha like the wash, so the calm
+   setting (data-rgb) dims it the same way; reduced motion freezes it. */
+.rgb-aura {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  opacity: calc(var(--rgb-ambient-alpha) * 0.9);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--rgb-1) 55deg,
+    transparent 115deg,
+    transparent 145deg,
+    var(--rgb-2) 205deg,
+    transparent 265deg,
+    transparent 295deg,
+    var(--rgb-3) 355deg,
+    transparent 360deg
+  );
+  filter: blur(80px);
+  animation: rgb-aura-spin 16s linear infinite;
+}
+@keyframes rgb-aura-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rgb-aura {
+    animation: none;
+  }
+}
+
+.ambient-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--rgb-ambient-alpha);
+}
+.ambient-glow::before,
+.ambient-glow::after {
+  content: "";
+  position: absolute;
+  width: 44rem;
+  height: 44rem;
+  border-radius: 9999px;
+  filter: blur(90px);
+}
+.ambient-glow::before {
+  top: -22rem;
+  right: -14rem;
+  background: radial-gradient(circle, var(--rgb-1) 0%, transparent 65%);
+  opacity: 0.14;
+  animation: ambient-drift 26s ease-in-out infinite alternate;
+}
+.ambient-glow::after {
+  bottom: -26rem;
+  left: -16rem;
+  background: radial-gradient(circle, var(--rgb-2) 0%, transparent 65%);
+  opacity: 0.1;
+  animation: ambient-drift 32s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-4rem, 3rem, 0) scale(1.12);
+  }
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+  animation: skeleton-shimmer 1.8s infinite;
+}
+@keyframes skeleton-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. IMAGE EFFECTS — media presentation layer                          */
+/*    Hover-driven, GPU-only transforms, always motion-safe.            */
+/* ------------------------------------------------------------------ */
+
+/* Diagonal light sweep across a photograph on hover */
+.img-shine {
+  position: relative;
+  overflow: hidden;
+}
+.img-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.16) 46%,
+    rgba(255, 255, 255, 0.06) 54%,
+    transparent 68%
+  );
+  transform: translateX(-130%);
+}
+.img-shine:hover::after {
+  transform: translateX(130%);
+  transition: transform 0.9s var(--ease-out-expo);
+}
+
+/* Cinematic idle float for composed hero visuals */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.4deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(0.4deg);
+  }
+}
+.hero-float {
+  animation: hero-float 7s ease-in-out infinite;
+}
+.hero-float-delay {
+  animation: hero-float 8s ease-in-out 1.2s infinite;
+}
+
+/* Very slow framing drift — large hero/backdrop imagery only */
+@keyframes ken-burns {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+.ken-burns {
+  animation: ken-burns 22s ease-in-out infinite alternate;
+}
+
+/* Scrim so text stays readable over photography (theme-independent,
+   values live here as tokens — components only use the classes) */
+.img-scrim-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(7, 8, 12, 0.82) 0%,
+    rgba(7, 8, 12, 0.38) 46%,
+    rgba(7, 8, 12, 0.12) 100%
+  );
+}
+.img-scrim-full {
+  background: linear-gradient(
+    200deg,
+    rgba(7, 8, 12, 0.1) 0%,
+    rgba(7, 8, 12, 0.55) 78%,
+    rgba(7, 8, 12, 0.8) 100%
+  );
+}
+.img-on-media {
+  color: #ffffff;
+}
+.img-on-media .text-fg {
+  color: #ffffff;
+}
+.img-on-media .text-fg-muted {
+  color: rgba(255, 255, 255, 0.78);
+}
+.img-on-media .text-eyebrow {
+  color: rgba(255, 255, 255, 0.72);
+}
+.img-on-media .text-fg-subtle {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* Frosted chip layered on photography (price tags, zoom hints) */
+.media-chip {
+  background: rgba(7, 8, 12, 0.66);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* Pointer-tracked zoom affordance on the product page */
+.zoom-stage {
+  cursor: zoom-in;
+}
+.zoom-stage[data-zooming="true"] {
+  cursor: zoom-out;
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. LAYOUT PRIMITIVES                                                 */
+/* ------------------------------------------------------------------ */
+
+.container-v {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .container-v {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .container-v {
+    padding-inline: 2rem;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. MOTION SAFETY                                                     */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rgb-edge::before,
+  .rgb-edge::after {
+    animation: none !important;
+  }
+  .ambient-glow::before,
+  .ambient-glow::after {
+    animation: none !important;
+  }
+  .skeleton::after {
+    animation: none;
+  }
+  .hero-float,
+  .hero-float-delay,
+  .ken-burns {
+    animation: none !important;
+  }
+  .img-shine::after {
+    transition: none !important;
+    transform: translateX(-130%) !important;
+  }
+}
+
+/* Invoice printing (Phase 5): strip store chrome, keep the sheet */
+@media print {
+  /* Scope to the SITE chrome: a bare `header` rule also matched the
+     invoice sheet's semantic <header> and erased the logo from PDFs.
+     canvas covers the holiday snowfall overlay; the glows are decorative. */
+  .site-chrome,
+  .no-print,
+  canvas,
+  .rgb-aura,
+  .ambient-glow {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}
