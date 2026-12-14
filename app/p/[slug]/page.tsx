@@ -135,12 +135,20 @@ async function ProductPageContent({ params }: PageProps) {
   const product = await getProduct(slug);
   if (!product) notFound();
 
-  const category = await getCategory(product.category);
-  const related = await getRelatedProducts(product, 4);
+
   const isGame = product.category === "physical-games";
-  const user = await getSessionUser();
-  const wishlisted = user ? await isWishlisted(user.id, product.id) : false;
-  const bundles = await getBundlesForProduct(product.id);
+
+  const [category, related, user, bundles] = await Promise.all([
+    getCategory(product.category),
+    getRelatedProducts(product, 4),
+    getSessionUser(),
+    getBundlesForProduct(product.id),
+  ]);
+
+  const wishlisted = user
+    ? await isWishlisted(user.id, product.id)
+    : false;
+
 
   return (
     <>

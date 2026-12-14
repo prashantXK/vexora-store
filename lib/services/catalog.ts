@@ -140,35 +140,83 @@ export async function getProductsByCategory(slug: CategorySlug): Promise<Product
 }
 
 /** Products sharing the platform or category, excluding the product itself. */
+// export async function getRelatedProducts(
+//   product: Product,
+//   limit = 4,
+// ): Promise<Product[]> {
+//   const rows = await prisma.product.findMany({
+//     where: {
+//       active: true,
+//       id: { not: product.id },
+//       OR: [
+//         { category: { slug: product.category } },
+//         { platforms: { some: { platform: { in: product.platforms } } } },
+//       ],
+//     },
+//     include: productInclude,
+//   });
+
+//   const sameCategory = rows.filter((r) => r.category.slug === product.category);
+//   const samePlatform = rows.filter((r) => r.category.slug !== product.category);
+//   const seen = new Set<string>();
+//   const merged: Product[] = [];
+//   for (const row of [...sameCategory, ...samePlatform]) {
+//     if (!seen.has(row.id)) {
+//       seen.add(row.id);
+//       merged.push(mapProduct(row));
+//     }
+//     if (merged.length >= limit) break;
+//   }
+//   return merged;
+// }
+
+
 export async function getRelatedProducts(
   product: Product,
   limit = 4,
 ): Promise<Product[]> {
-  const rows = await prisma.product.findMany({
+  if (limit <= 0) return [];
+
+  const baseWhere = {
+    active: true,
+    id: { not: product.id },
+  };
+
+  const sameCategory = await prisma.product.findMany({
     where: {
-      active: true,
-      id: { not: product.id },
-      OR: [
-        { category: { slug: product.category } },
-        { platforms: { some: { platform: { in: product.platforms } } } },
-      ],
+      ...baseWhere,
+      category: { slug: product.category },
     },
     include: productInclude,
+    take: limit,
   });
 
-  const sameCategory = rows.filter((r) => r.category.slug === product.category);
-  const samePlatform = rows.filter((r) => r.category.slug !== product.category);
-  const seen = new Set<string>();
-  const merged: Product[] = [];
-  for (const row of [...sameCategory, ...samePlatform]) {
-    if (!seen.has(row.id)) {
-      seen.add(row.id);
-      merged.push(mapProduct(row));
-    }
-    if (merged.length >= limit) break;
+  const remaining = limit - sameCategory.length;
+
+  if (remaining <= 0) {
+    return sameCategory.map(mapProduct);
   }
-  return merged;
+
+  const samePlatform = product.platforms.length > 0
+    ? await prisma.product.findMany({
+        where: {
+          ...baseWhere,
+          category: { slug: { not: product.category } },
+          platforms: {
+            some: {
+              platform: { in: product.platforms },
+            },
+          },
+        },
+        include: productInclude,
+        take: remaining,
+      })
+    : [];
+
+  return [...sameCategory, ...samePlatform].map(mapProduct);
 }
+
+
 
 export interface SearchHit {
   product: Product;

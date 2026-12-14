@@ -1,23 +1,40 @@
-/**
- * Wishlist service — reads for server components. Writes go through the
- * server actions (app/actions/wishlist.ts) which own the auth check.
- * The product mapping mirrors lib/services/catalog.ts (paise → INR,
- * asset rows → image fields) so wishlist rows feed the same UI shapes.
- */
+
 
 import { prisma } from "@/lib/db/prisma";
 import type { Product } from "@/types/catalog";
 
+// /** Does this user have the product wishlisted? */
+// export async function isWishlisted(userId: string, productId: string): Promise<boolean> {
+//   const wishlist = await prisma.wishlist.findUnique({ where: { userId } });
+//   if (!wishlist) return false;
+//   const item = await prisma.wishlistItem.findUnique({
+//     where: { wishlistId_productId: { wishlistId: wishlist.id, productId } },
+//     select: { id: true },
+//   });
+//   return item !== null;
+// }
+
+
+
 /** Does this user have the product wishlisted? */
-export async function isWishlisted(userId: string, productId: string): Promise<boolean> {
-  const wishlist = await prisma.wishlist.findUnique({ where: { userId } });
-  if (!wishlist) return false;
-  const item = await prisma.wishlistItem.findUnique({
-    where: { wishlistId_productId: { wishlistId: wishlist.id, productId } },
+export async function isWishlisted(
+  userId: string,
+  productId: string,
+): Promise<boolean> {
+  const item = await prisma.wishlistItem.findFirst({
+    where: {
+      productId,
+      wishlist: {
+        is: { userId },
+      },
+    },
     select: { id: true },
   });
+
   return item !== null;
 }
+
+
 
 /** All wishlist product ids for a user (for client hearts). */
 export async function getWishlistProductIds(userId: string): Promise<Set<string>> {

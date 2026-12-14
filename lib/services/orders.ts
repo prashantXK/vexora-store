@@ -1,9 +1,4 @@
-/**
- * Orders service — the money boundary. Every rupee the server trusts is
- * re-read from the database here: client prices are never persisted,
- * stock decrements happen atomically inside the payment-finalization
- * transaction, and the shipping address is snapshotted onto the order.
- */
+
 
 import { randomBytes } from "node:crypto";
 
@@ -42,34 +37,38 @@ export async function validateLines(lines: CartLine[]): Promise<{
   const ids = [...new Set(lines.map((l) => l.productId))];
   if (ids.length === 0) throw new CheckoutError("Your cart is empty.");
 
-  const products = await prisma.product.findMany({
-    where: { id: { in: ids } },
-    include: {
-      inventory: true,
-      preOrder: true,
-      brand: true,
-      platforms: true,
-      images: { where: { role: "primary" }, take: 1 },
-    },
-  });
-  const byId = new Map(products.map((p) => [p.id, p]));
 
-  // Editions (Phase 9): every referenced variant is re-read and must be
-  // active and belong to its product — the client never sets the price.
   const variantIds = [...new Set(lines.map((l) => l.variantId).filter((v): v is string => !!v))];
-  const variantRows = variantIds.length
-    ? await prisma.productVariant.findMany({ where: { id: { in: variantIds }, active: true } })
-    : [];
-  const variantById = new Map(variantRows.map((v) => [v.id, v]));
-
-  // Fetch every referenced bundle once — inactive/missing bundles fail the
-  // whole cart so the user reviews it instead of paying mixed prices.
   const bundleIds = [...new Set(lines.map((l) => l.bundleId).filter((b): b is string => !!b))];
-  const bundles = await prisma.bundle.findMany({
-    where: { id: { in: bundleIds }, active: true },
-    include: { items: { select: { productId: true } } },
-  });
+
+  const [products, variantRows, bundles] = await Promise.all([
+    prisma.product.findMany({
+      where: { id: { in: ids } },
+      include: {
+        inventory: true,
+        preOrder: true,
+        brand: true,
+        platforms: true,
+        images: { where: { role: "primary" }, take: 1 },
+      },
+    }),
+    variantIds.length
+      ? prisma.productVariant.findMany({
+          where: { id: { in: variantIds }, active: true },
+        })
+      : Promise.resolve([]),
+    bundleIds.length
+      ? prisma.bundle.findMany({
+          where: { id: { in: bundleIds }, active: true },
+          include: { items: { select: { productId: true } } },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const byId = new Map(products.map((p) => [p.id, p]));
+  const variantById = new Map(variantRows.map((v) => [v.id, v]));
   const bundleById = new Map(bundles.map((b) => [b.id, b]));
+
 
   const validated: ValidatedLine[] = [];
   for (const line of lines) {
