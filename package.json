@@ -4,14 +4,14 @@
   "private": true,
 
 "scripts": {
-  "dev": "prisma generate --schema=prisma/schema.prisma && next dev",
+  "dev": "prisma generate --schema=prisma/schema.postgresql.prisma && next dev",
   "build": "prisma generate --schema=prisma/schema.postgresql.prisma && next build",
   "postinstall": "prisma generate --schema=prisma/schema.postgresql.prisma",
   "start": "next start",
   "lint": "eslint",
   "db:generate": "prisma generate --schema=prisma/schema.prisma",
   "db:push": "prisma db push --schema=prisma/schema.prisma",
-  "db:seed": "tsx prisma/seed.ts",
+  "db:seed": "prisma generate --schema=prisma/schema.postgresql.prisma && tsx prisma/seed.ts",
   "test": "vitest run",
   "test:watch": "vitest",
   "test:e2e": "playwright test"

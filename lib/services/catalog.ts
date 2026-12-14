@@ -1,4 +1,3 @@
-"use cache";
 
 /**
  * Catalog service — the ONLY place UI code touches catalog data.
@@ -14,7 +13,6 @@
  * fields, so call sites read exactly the Phase 1 shape.
  */
 
-import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
@@ -27,7 +25,6 @@ import type {
   ProductCondition,
 } from "@/types/catalog";
 
-const CATALOG_CACHE_TAG = "catalog";
 
 const productInclude = {
   brand: true,
@@ -94,22 +91,17 @@ const mapCategory = (row: { slug: string; name: string; blurb: string }): Catego
 });
 
 export async function getCategories(): Promise<Category[]> {
-  cacheTag(CATALOG_CACHE_TAG);
-  cacheLife("max");
+  
   const rows = await prisma.category.findMany({ orderBy: { name: "asc" } });
   return rows.map(mapCategory);
 }
 
 export async function getCategory(slug: string): Promise<Category | undefined> {
-  cacheTag(CATALOG_CACHE_TAG);
-  cacheLife("max");
   const row = await prisma.category.findUnique({ where: { slug } });
   return row ? mapCategory(row) : undefined;
 }
 
 export async function getAllProducts(): Promise<Product[]> {
-  cacheTag(CATALOG_CACHE_TAG);
-  cacheLife("max");
   const rows = await prisma.product.findMany({
     where: { active: true },
     include: productInclude,
@@ -119,8 +111,6 @@ export async function getAllProducts(): Promise<Product[]> {
 }
 
 export async function getProduct(slug: string): Promise<Product | undefined> {
-  cacheTag(CATALOG_CACHE_TAG);
-  cacheLife("max");
   const row = await prisma.product.findUnique({
     where: { slug },
     include: productInclude,
@@ -132,8 +122,6 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
 /** By-id fetch for the comparison page — order follows the given ids. */
 export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   if (ids.length === 0) return [];
-  cacheTag(CATALOG_CACHE_TAG);
-  cacheLife("max");
   const rows = await prisma.product.findMany({
     where: { id: { in: ids }, active: true },
     include: productInclude,
@@ -143,8 +131,6 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
 }
 
 export async function getProductsByCategory(slug: CategorySlug): Promise<Product[]> {
-  cacheTag(CATALOG_CACHE_TAG);
-  cacheLife("max");
   const rows = await prisma.product.findMany({
     where: { active: true, category: { slug } },
     include: productInclude,
@@ -158,8 +144,6 @@ export async function getRelatedProducts(
   product: Product,
   limit = 4,
 ): Promise<Product[]> {
-  cacheTag(CATALOG_CACHE_TAG);
-  cacheLife("max");
   const rows = await prisma.product.findMany({
     where: {
       active: true,
@@ -222,9 +206,6 @@ export async function searchProducts(query: string, limit = 8): Promise<SearchHi
   if (!q) return [];
   const tokens = q.split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return [];
-
-  cacheTag(CATALOG_CACHE_TAG);
-  cacheLife("max");
 
   const fieldsFor = (term: string) => [
     { name: { contains: term } },
