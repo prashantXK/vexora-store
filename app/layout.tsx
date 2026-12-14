@@ -125,6 +125,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <Footer />
           </TooltipProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
