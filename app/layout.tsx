@@ -30,7 +30,7 @@ const inter = Inter({
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"], // 500 is unused (eyebrow is JetBrains Mono 500)
   variable: "--font-space-grotesk",
   display: "swap",
 });
@@ -100,7 +100,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {/* Skip link — first tab stop, never visually present until focused */}
             <a
               href="#main"
-              className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:border focus:border-line focus:bg-surface-1 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-fg"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:border focus:border-line focus:bg-surface-1 focus:px-3 focus:py-2 focus:text-sm focus:text-fg"
             >
               Skip to content
             </a>
